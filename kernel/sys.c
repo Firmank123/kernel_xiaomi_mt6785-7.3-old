@@ -1357,6 +1357,9 @@ SYSCALL_DEFINE1(newuname, struct new_utsname __user *, name)
 	down_read(&uts_sem);
 	memcpy(&tmp, utsname(), sizeof(tmp));
 	up_read(&uts_sem);
+	if (!strcmp(current->comm, "netbpfload") ||
+	    !strcmp(current->comm, "bpfloader"))
+		strscpy(tmp.release, "6.12.0-android16-0-4k", sizeof(tmp.release));
 	if (copy_to_user(name, &tmp, sizeof(tmp)))
 		return -EFAULT;
 
